@@ -1,11 +1,22 @@
 # nextjs-business-site
 
+[![CI](https://github.com/sarvin-tech/nextjs-business-site/actions/workflows/ci.yml/badge.svg)](https://github.com/sarvin-tech/nextjs-business-site/actions/workflows/ci.yml)
+
 A bilingual (English / Turkish) website for a small service business, with a
 booking-request form that is validated on both the client and the server.
 
 Built with Next.js (App Router), TypeScript, Tailwind CSS and Zod. The business,
 "Lumen Home Services", is fictional; swap the texts in `src/lib/dictionaries/` and the
 details in `src/lib/site.ts` to reuse it.
+
+## Screenshots
+
+Taken with headless Chromium from a local production build (`npm run build && npm start`).
+
+<p>
+  <img src="docs/screenshots/home-en.png" alt="English home page: hero and services" width="640">
+  <img src="docs/screenshots/booking-errors-tr-mobile.png" alt="Turkish booking form on a phone, with validation errors after an empty submit" width="220">
+</p>
 
 ## Features
 
@@ -29,15 +40,16 @@ details in `src/lib/site.ts` to reuse it.
 
 ## Example
 
+Real responses from the production build:
+
 ```text
 $ curl -X POST localhost:3000/api/booking -H 'content-type: application/json' \
     -d '{"name":"Test User","phone":"+90 532 111 22 33","service":"plumbing",
-         "date":"2026-12-24","slot":"morning","consent":true}'
-{"ok":true,"reference":"REQ-261222-OCUE"}
+         "date":"2026-12-28","slot":"morning","consent":true}'
+{"ok":true,"reference":"REQ-261223-V809"}
 
 $ curl -X POST localhost:3000/api/booking -H 'content-type: application/json' -d '{"name":"T"}'
-{"ok":false,"errors":{"name":"name","phone":"required","service":"required",
- "date":"required","slot":"required","consent":"required"}}
+{"ok":false,"errors":{"name":"name","phone":"required","service":"required","date":"required","slot":"required","consent":"required"}}
 ```
 
 Production build output:
@@ -71,6 +83,18 @@ npm run build          # production build
 ```
 
 ## Architecture
+
+```mermaid
+flowchart LR
+    V[Visitor] --> P["/en or /tr page (static)"]
+    P --> F[BookingForm]
+    F -->|client check| Z[Zod schema in lib/booking.ts]
+    F -->|POST JSON| R["/api/booking route"]
+    R --> H[handleBookingRequest]
+    H -->|server check| Z
+    H --> N[notify: webhook or log]
+    N --> W[BOOKING_WEBHOOK_URL: Slack, n8n, CRM]
+```
 
 ```text
 src/
