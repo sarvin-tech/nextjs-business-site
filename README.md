@@ -14,9 +14,9 @@ Built with Next.js (App Router), TypeScript, Tailwind CSS and Zod. The business,
 "Lumen Home Services", is fictional; swap the texts in `src/lib/dictionaries/` and the
 details in `src/lib/site.ts` to reuse it.
 
-- **Live site:** LIVE_URL/en (Turkish: LIVE_URL/tr)
-- **Agent network URL:** `LIVE_URL/lumen_desk`
-- **Manifest:** LIVE_URL/agent-manifest.json
+- **Live site:** https://lumen-desk-eight.vercel.app/en (Turkish: https://lumen-desk-eight.vercel.app/tr)
+- **Agent network URL:** `https://lumen-desk-eight.vercel.app/lumen_desk`
+- **Manifest:** https://lumen-desk-eight.vercel.app/agent-manifest.json
 
 ## Screenshots
 
@@ -75,7 +75,7 @@ outcome and never retried; a refusal says that nothing was sent.
 
 ### Called by other agentic websites
 
-Another agentic website can add `LIVE_URL/lumen_desk` as a partner tool. Its visitor's
+Another agentic website can add `https://lumen-desk-eight.vercel.app/lumen_desk` as a partner tool. Its visitor's
 browser then loads this network after the visitor agrees, and runs it on that visitor's
 own model and key. Through the action bridge (`public/bridge/`), such callers get one
 read-only action, `get_business_info`, shared with every origin because it returns only
