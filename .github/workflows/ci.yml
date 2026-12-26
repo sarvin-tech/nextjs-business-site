@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+env:
+  # The agentic-web repository (spec, runtime, build checks), pinned to the commit this site was built against.
+  AGENTIC_WEB_SHA: 3655714f0182f834c561b78ba012a9c604b569c1
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,4 +22,14 @@ jobs:
       - run: npm run lint -- --max-warnings 0
       - run: npm run typecheck
       - run: npm test
+      - name: Agent network tests (real runtime, scripted model)
+        run: npm run test:agent
+      - name: Check the published agent network with the spec's build script
+        run: |
+          git init -q agentic-web && cd agentic-web
+          git remote add origin https://github.com/cognizant-ai-labs/agentic-web.git
+          git fetch -q --depth 1 origin "$AGENTIC_WEB_SHA" && git checkout -q FETCH_HEAD
+          cd ..
+          node agentic-web/skills/agentify-website/scripts/build_network.mjs public/lumen_desk.hocon --manifest public/agent-manifest.json --check
+          diff -r agentic-web/skills/agentify-website/runtime public/runtime
       - run: npm run build
