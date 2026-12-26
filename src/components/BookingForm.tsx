@@ -1,12 +1,17 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 
+import { SENT_EVENT, submitBookingRequest, type LatestRequest } from "@/lib/agent/desk";
 import { validateBooking, type BookingErrorCode } from "@/lib/booking";
 import type { Dictionary } from "@/lib/i18n";
 import { SERVICE_IDS, TIME_SLOTS } from "@/lib/site";
 
-type Status = { kind: "idle" } | { kind: "sending" } | { kind: "done"; reference: string } | { kind: "error" };
+type Status =
+  | { kind: "idle" }
+  | { kind: "sending" }
+  | { kind: "done"; reference: string; byAssistant: boolean }
+  | { kind: "error" };
 type FieldErrors = Partial<Record<string, BookingErrorCode>>;
 
 const inputClass =
@@ -22,6 +27,19 @@ export function BookingForm({ t, services }: { t: Dictionary["booking"]; service
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [errors, setErrors] = useState<FieldErrors>({});
   const id = useId();
+
+  // A request the assistant sends shows up here, where the form's own result would.
+  // Only the status line changes: what the visitor may be typing in the form stays.
+  useEffect(() => {
+    function onSent(event: Event) {
+      const detail = (event as CustomEvent<LatestRequest>).detail;
+      if (detail?.source !== "assistant") return;
+      setErrors({});
+      setStatus({ kind: "done", reference: detail.reference, byAssistant: true });
+    }
+    window.addEventListener(SENT_EVENT, onSent);
+    return () => window.removeEventListener(SENT_EVENT, onSent);
+  }, []);
 
   const fieldProps = (name: string) => ({
     id: `${id}-${name}`,
@@ -64,17 +82,25 @@ export function BookingForm({ t, services }: { t: Dictionary["booking"]; service
     setErrors({});
     setStatus({ kind: "sending" });
     try {
-      const res = await fetch("/api/booking", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (res.ok && data.ok) {
+      // Same function the assistant's submit_booking_request action calls.
+      const result = await submitBookingRequest(
+        {
+          name: payload.name,
+          phone: payload.phone,
+          email: payload.email,
+          service: payload.service,
+          date: payload.date,
+          slot: payload.slot,
+          message: payload.message,
+          consent: payload.consent,
+        },
+        { source: "form", honeypot: payload.website },
+      );
+      if (result.ok) {
         form.reset();
-        setStatus({ kind: "done", reference: data.reference });
-      } else if (res.status === 422 && data.errors) {
-        setErrors(data.errors);
+        setStatus({ kind: "done", reference: result.reference, byAssistant: false });
+      } else if ("errors" in result && result.errors) {
+        setErrors(result.errors);
         setStatus({ kind: "idle" });
       } else {
         setStatus({ kind: "error" });
@@ -179,7 +205,9 @@ export function BookingForm({ t, services }: { t: Dictionary["booking"]; service
         </button>
         <p role="status" aria-live="polite" className="mt-3 text-sm">
           {status.kind === "done" && (
-            <span className="text-green-800">{t.success.replace("{id}", status.reference)}</span>
+            <span className="text-green-800">
+              {(status.byAssistant ? t.successAssistant : t.success).replace("{id}", status.reference)}
+            </span>
           )}
           {status.kind === "error" && <span className="text-red-700">{t.failure}</span>}
         </p>

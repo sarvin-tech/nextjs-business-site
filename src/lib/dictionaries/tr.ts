@@ -6,7 +6,7 @@ export const tr: Dictionary = {
     description:
       "Ankara'da evler ve küçük ofisler için tesisat, elektrik, cihaz montajı ve yıllık bakım. Online ziyaret talebi oluşturun.",
   },
-  nav: { services: "Hizmetler", howItWorks: "Nasıl çalışır", booking: "Randevu talebi", contact: "İletişim" },
+  nav: { services: "Hizmetler", howItWorks: "Nasıl çalışır", assistant: "Asistan", booking: "Randevu talebi", contact: "İletişim" },
   skipToContent: "Ana içeriğe geç",
   languageLabel: "Dil",
   hero: {
@@ -14,6 +14,7 @@ export const tr: Dictionary = {
     subtitle:
       "Tesisat, elektrik ve montaj için yetkili teknisyenler. Ne gerektiğini yazın, saati teyit etmek için sizi arayalım.",
     cta: "Ziyaret talep et",
+    askCta: "Asistana sorun",
   },
   services: {
     title: "Hizmetler",
@@ -50,6 +51,7 @@ export const tr: Dictionary = {
     submit: "Talebi gönder",
     sending: "Gönderiliyor…",
     success: "Teşekkürler! Talebiniz alındı. Referans: {id}",
+    successAssistant: "Asistan talebinizi gönderdi. Referans: {id}",
     failure: "Bir sorun oluştu. Lütfen tekrar deneyin veya bizi arayın.",
     errors: {
       required: "Bu alan zorunludur.",
@@ -62,6 +64,16 @@ export const tr: Dictionary = {
       message: "Lütfen mesajı 1000 karakterin altında tutun.",
       consent: "Lütfen sizinle iletişime geçmemizi onaylayın.",
     },
+  },
+  assistant: {
+    title: "Lumen Desk'e sorun",
+    intro:
+      "Hizmetlerimizi, çalışma saatlerimizi ve hizmet bölgemizi Türkçe veya İngilizce sorun ya da ziyaret talebini asistanın sizin için doldurmasına izin verin. Talep gönderilmeden önce bilgileri görür ve onaylarsınız.",
+    note:
+      "Asistan, aşağıdaki ayarlarda seçtiğiniz yapay zekâ sağlayıcısı ve anahtarla tarayıcınızda çalışır; anahtarınız bu tarayıcıda kalır ve yalnızca o sağlayıcıya gönderilir. Mesajlarınız ve asistanın okuduğu sayfa bilgileri de o sağlayıcıya gider. Kayıtlı ayarı ayarlardan istediğiniz zaman silebilirsiniz.",
+    connecting:
+      "Asistan bağlanıyor… Bu mesaj kalırsa asistan yüklenemedi demektir. Randevu formunu doğrudan kullanabilirsiniz.",
+    forAgents: "Diğer ajan siteler için: bu sayfa ajan ağını şu adreste yayımlar:",
   },
   contact: { title: "İletişim", hours: "Pzt–Cmt, 08:00–20:00" },
   footer: { rights: "Tüm hakları saklıdır.", demo: "Hayali bir işletme ile hazırlanmış demo site." },

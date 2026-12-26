@@ -1,3 +1,4 @@
+import { AssistantSection } from "@/components/AssistantSection";
 import { BookingForm } from "@/components/BookingForm";
 import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
 import { SERVICE_IDS, site } from "@/lib/site";
@@ -35,12 +36,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             {t.hero.title}
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-slate-700">{t.hero.subtitle}</p>
-          <a
-            href="#booking"
-            className="mt-8 inline-block rounded-md bg-brand-600 px-5 py-3 font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
-          >
-            {t.hero.cta}
-          </a>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a
+              href="#booking"
+              className="inline-block rounded-md bg-brand-600 px-5 py-3 font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
+            >
+              {t.hero.cta}
+            </a>
+            <a
+              href="#assistant"
+              className="inline-block rounded-md border border-brand-600 px-5 py-3 font-semibold text-brand-700 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
+            >
+              {t.hero.askCta}
+            </a>
+          </div>
         </div>
       </section>
 
@@ -75,6 +84,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </ol>
         </div>
       </section>
+
+      <AssistantSection t={t.assistant} networkUrl={`${site.url}/lumen_desk`} />
 
       <section id="booking" aria-labelledby="booking-title" className="mx-auto max-w-3xl px-4 py-16">
         <h2 id="booking-title" className="text-2xl font-bold text-brand-900">

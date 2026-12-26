@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -8,6 +7,7 @@ import { getDictionary, isLocale, LOCALES } from "@/lib/i18n";
 import { site } from "@/lib/site";
 
 import "../globals.css";
+import "../assistant.css";
 
 export const dynamicParams = false;
 
@@ -58,6 +58,10 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale}>
+      <head>
+        {/* Lets agents and tools find the agent network published by this site. */}
+        <link rel="agent-manifest" href="/agent-manifest.json" />
+      </head>
       <body className="min-h-screen bg-white text-slate-900 antialiased">
         <a
           href="#main"
@@ -67,13 +71,15 @@ export default async function LocaleLayout({
         </a>
         <header className="border-b border-slate-200">
           <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-            <Link href={`/${locale}`} className="text-lg font-bold text-brand-900">
+            {/* Full page loads (not client navigation), so the in-page agent runtime boots once per page. */}
+            <a href={`/${locale}`} className="text-lg font-bold text-brand-900">
               {site.name}
-            </Link>
+            </a>
             <nav aria-label="Main">
               <ul className="flex flex-wrap gap-4 text-sm text-slate-700">
                 <li><a href="#services" className="hover:text-brand-700">{t.nav.services}</a></li>
                 <li><a href="#how" className="hover:text-brand-700">{t.nav.howItWorks}</a></li>
+                <li><a href="#assistant" className="hover:text-brand-700">{t.nav.assistant}</a></li>
                 <li><a href="#booking" className="hover:text-brand-700">{t.nav.booking}</a></li>
                 <li><a href="#contact" className="hover:text-brand-700">{t.nav.contact}</a></li>
               </ul>

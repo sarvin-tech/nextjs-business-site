@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "lumen_desk"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

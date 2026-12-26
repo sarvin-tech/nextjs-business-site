@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { LOCALES, type Locale } from "@/lib/i18n";
 
 const LABELS: Record<Locale, string> = { en: "English", tr: "Türkçe" };
@@ -10,7 +8,7 @@ export function LanguageSwitcher({ current, label }: { current: Locale; label: s
       <ul className="flex gap-2 text-sm">
         {LOCALES.map((locale) => (
           <li key={locale}>
-            <Link
+            <a
               href={`/${locale}`}
               hrefLang={locale}
               lang={locale}
@@ -22,7 +20,7 @@ export function LanguageSwitcher({ current, label }: { current: Locale; label: s
               }
             >
               {LABELS[locale]}
-            </Link>
+            </a>
           </li>
         ))}
       </ul>

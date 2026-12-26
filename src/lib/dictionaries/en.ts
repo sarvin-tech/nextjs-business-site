@@ -4,7 +4,7 @@ export const en = {
     description:
       "Plumbing, electrical work, appliance installation and yearly maintenance for homes and small offices in Ankara. Request a visit online.",
   },
-  nav: { services: "Services", howItWorks: "How it works", booking: "Book a visit", contact: "Contact" },
+  nav: { services: "Services", howItWorks: "How it works", assistant: "Assistant", booking: "Book a visit", contact: "Contact" },
   skipToContent: "Skip to main content",
   languageLabel: "Language",
   hero: {
@@ -12,6 +12,7 @@ export const en = {
     subtitle:
       "Licensed technicians for plumbing, electrical work and installations. Tell us what you need and we'll call you back to confirm a time.",
     cta: "Request a visit",
+    askCta: "Ask the assistant",
   },
   services: {
     title: "Services",
@@ -48,6 +49,7 @@ export const en = {
     submit: "Send request",
     sending: "Sending…",
     success: "Thanks! Your request was received. Reference: {id}",
+    successAssistant: "The assistant sent your request. Reference: {id}",
     failure: "Something went wrong. Please try again or call us.",
     errors: {
       required: "This field is required.",
@@ -60,6 +62,16 @@ export const en = {
       message: "Please keep the message under 1000 characters.",
       consent: "Please confirm we may contact you.",
     },
+  },
+  assistant: {
+    title: "Ask Lumen Desk",
+    intro:
+      "Ask about our services, hours and service area in English or Turkish, or let the assistant fill in a visit request for you. You review and confirm the request before it is sent.",
+    note:
+      "The assistant runs in your browser on the AI provider and key you choose in the settings below; your key stays in this browser and is sent only to that provider. Your messages and the page data the assistant reads go to that provider too. You can delete the saved setup in the settings at any time.",
+    connecting:
+      "Connecting the assistant… If this message stays, the assistant could not load. You can still use the booking form directly.",
+    forAgents: "For other agentic websites: this page publishes its agent network at",
   },
   contact: { title: "Contact", hours: "Mon–Sat, 08:00–20:00" },
   footer: { rights: "All rights reserved.", demo: "Demo site with a fictional business." },

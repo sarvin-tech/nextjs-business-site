@@ -1,0 +1,79 @@
+{
+  "brand": "Lumen Desk",
+  "networks": [
+    {
+      "name": "lumen_desk",
+      "front_man": "lumen_desk_assistant",
+      "hocon": "./lumen_desk.network.json",
+      "description": "Ask Lumen Home Services about its services, hours and service area, in English or Turkish, and send a visit request that you confirm first.",
+      "tags": [
+        "agentified-website",
+        "home-services",
+        "bilingual"
+      ],
+      "sample_queries": [
+        "Which services do you offer, and are you open on Saturdays?",
+        "Yarın sabah tesisat için gelebilir misiniz? Nasıl talep oluşturabilirim?",
+        "I'd like a plumbing visit next Tuesday morning. My name is Deniz Kaya, phone +90 532 111 22 33, and you may call me.",
+        "Can you fix my car's brakes?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "lumen_desk",
+    "front_man": "lumen_desk_assistant",
+    "available": false,
+    "reason": "The agent network runs in the visitor's browser; no public MCP facade is hosted."
+  },
+  "theme": {
+    "primary": "#1d5fd1"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "lumen_desk",
+        "front_man": "lumen_desk_assistant",
+        "aliases": [
+          "lumen_desk",
+          "lumen_desk_assistant"
+        ],
+        "url": "lumen_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_business_info",
+      "check_booking_request",
+      "submit_booking_request"
+    ]
+  }
+}

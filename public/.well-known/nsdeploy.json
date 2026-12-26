@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "lumen_desk",
+      "front_man": "lumen_desk_assistant",
+      "aliases": [
+        "lumen_desk",
+        "lumen_desk_assistant"
+      ],
+      "url": "lumen_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

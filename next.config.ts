@@ -1,5 +1,16 @@
 import type { NextConfig } from "next";
 
+/** Public agent files that other agentic websites and tools read from their own origin. */
+const PUBLIC_AGENT_FILES = [
+  "/agent-manifest.json",
+  "/lumen_desk.network.json",
+  "/lumen_desk.hocon",
+  "/links.json",
+  "/agent-mcp.json",
+  "/.well-known/nsdeploy.json",
+  "/.well-known/nsdeploy-agent.json",
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async redirects() {
@@ -12,7 +23,25 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "X-Frame-Options", value: "DENY" },
+        ],
+      },
+      {
+        // Every page except the action bridge, which callers load in a hidden frame.
+        source: "/((?!bridge/).*)",
+        headers: [{ key: "X-Frame-Options", value: "DENY" }],
+      },
+      ...PUBLIC_AGENT_FILES.map((source) => ({
+        source,
+        headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+      })),
+      {
+        // Optional coded tools run here, isolated from the page (MVP spec, section 3.3).
+        source: "/runtime/sandbox-worker.js",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'",
+          },
         ],
       },
     ];
