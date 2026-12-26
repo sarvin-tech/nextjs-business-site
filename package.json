@@ -2,16 +2,18 @@
   "name": "nextjs-business-site",
   "version": "0.1.0",
   "private": true,
-  "description": "Bilingual (EN/TR) small-business website with a validated booking-request form.",
+  "description": "Bilingual (EN/TR) small-business website with a validated booking-request form and an in-browser agent network (open agentic web).",
   "license": "MIT",
   "author": "Sarvin Behyad",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "agent:bundle": "node scripts/build-agent.mjs",
+    "dev": "node scripts/build-agent.mjs && next dev",
+    "build": "node scripts/build-agent.mjs && next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:agent": "node scripts/build-agent.mjs && node --test \"tests/agent/*.test.mjs\""
   },
   "dependencies": {
     "next": "^16.5.3",
@@ -24,6 +26,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "tailwindcss": "^4.3.5",
