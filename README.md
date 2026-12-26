@@ -1,13 +1,22 @@
-# nextjs-business-site
+# nextjs-business-site · Lumen Desk
 
 [![CI](https://github.com/sarvin-tech/nextjs-business-site/actions/workflows/ci.yml/badge.svg)](https://github.com/sarvin-tech/nextjs-business-site/actions/workflows/ci.yml)
 
-A bilingual (English / Turkish) website for a small service business, with a
-booking-request form that is validated on both the client and the server.
+A bilingual (English / Turkish) website for a small home-services business, with a
+booking-request form and **Lumen Desk**, an in-browser agent network that answers
+visitors' questions from the site's own data and sends a visit request for them after
+they confirm it. The site is an *open agentic website*: it publishes its agent network
+as public files that follow the
+[Minimum Viable Specification for a Worldwide Agentic Web](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
+(MVP profile 0.3), so other agentic websites can load and run it too.
 
 Built with Next.js (App Router), TypeScript, Tailwind CSS and Zod. The business,
 "Lumen Home Services", is fictional; swap the texts in `src/lib/dictionaries/` and the
 details in `src/lib/site.ts` to reuse it.
+
+- **Live site:** LIVE_URL/en (Turkish: LIVE_URL/tr)
+- **Agent network URL:** `LIVE_URL/lumen_desk`
+- **Manifest:** LIVE_URL/agent-manifest.json
 
 ## Screenshots
 
@@ -17,30 +26,148 @@ Taken with headless Chromium from a local production build (`npm run build && np
   <img src="docs/screenshots/home-en.png" alt="English home page: hero and services" width="640">
   <img src="docs/screenshots/booking-errors-tr-mobile.png" alt="Turkish booking form on a phone, with validation errors after an empty submit" width="220">
 </p>
+<p>
+  <img src="docs/screenshots/assistant-en.png" alt="The Lumen Desk assistant section with the chat, the agents panel and the AI model settings" width="640">
+  <img src="docs/screenshots/confirm-dialog-tr.png" alt="Turkish confirmation dialog listing the visit request details before anything is sent" width="640">
+</p>
 
-## Features
+## Why an agent network on a small business site
 
-- **EN/TR routes**: `/en` and `/tr`, statically generated; `/` redirects to `/en`.
-  Translations are typed, so a missing Turkish key fails the type check.
-- **Sections**: hero, services, how it works, booking request, contact.
-- **Booking form**: one Zod schema shared by the browser and the `POST /api/booking`
-  route handler. Field errors come back as codes and are shown in the visitor's language.
-  Rules: name, phone format, optional email, service from a fixed list, date from today
-  up to 90 days ahead, time slot, message length, consent. A honeypot field quietly
-  drops simple bots.
-- **Delivery**: valid requests are POSTed to `BOOKING_WEBHOOK_URL` (Slack, n8n, a CRM...)
-  or just logged when it is not set.
-- **SEO**: per-locale title/description, canonical and `hreflang` alternates, Open Graph,
-  `LocalBusiness` JSON-LD, `sitemap.xml` and `robots.txt`.
-- **Accessibility basics**: skip link, `lang` per page, landmark and labelled sections,
-  real `<label>`s, `aria-invalid` + `aria-describedby` on errors, focus moved to the first
-  invalid field, a polite live region for the result, visible focus styles, reduced-motion
-  friendly scrolling.
-- Basic security headers and no `X-Powered-By`.
+A plumber or an electrician gets the same questions every day: what do you fix, do you
+work on Saturdays, can someone come tomorrow morning. A chatbot subscription or a monthly
+model bill rarely makes sense for a one-van business. Here the business publishes what its
+assistant knows and is allowed to do, and the **visitor brings the model and the key**:
+the site itself pays for no model calls and holds no provider key.
 
-## Example
+## What the assistant does
 
-Real responses from the production build:
+- Answers in English or Turkish (it replies in the visitor's language) about services,
+  opening hours, the service area, time slots and how a request works. Every fact comes
+  from a site action that reads the same data the page renders; nothing is copied into
+  the prompts.
+- Turns "next Tuesday morning" into a real date: the business-info action returns today,
+  the next 14 days with weekdays and the last bookable day.
+- Checks a visit request with the **same Zod schema** the booking form and the
+  `POST /api/booking` route use, and tells the visitor exactly what is missing.
+- Sends the request only after a confirmation dialog that shows the details in the
+  page's language. The browser runtime, not the model, opens that dialog. The result
+  then shows up in the booking section, where the form's own result would.
+- Says plainly what the business cannot do here (prices or quotes, payments, exact
+  appointment times, emergency call-outs, changing or tracking a request) and points to
+  the phone number and email instead.
+
+## Agent network
+
+| Agent | Job | Website tools |
+| --- | --- | --- |
+| `lumen_desk_assistant` (front agent) | Talks to the visitor, reads business facts, collects missing details | `website_get_business_info`, `website_check_booking_request`, delegates to `lumen_bookings` |
+| `lumen_bookings` | The only agent that can send a request; checks first, never asks the visitor itself | `website_check_booking_request`, `website_submit_booking_request` |
+
+| Site action | Effect | Wraps |
+| --- | --- | --- |
+| `get_business_info` | read | `pageState()` in `src/lib/agent/desk.ts` (services, hours, slots, dates, this visitor's latest request reference) |
+| `check_booking_request` | read | `checkBookingRequest()`: the shared Zod schema in `src/lib/booking.ts` |
+| `submit_booking_request` | irreversible (visitor confirms) | `submitBookingRequest()`: `POST /api/booking`, the same function the form calls |
+
+Splitting the send action into its own agent keeps the front agent from sending anything
+by mistake. A timeout or a non-JSON answer from the API is reported as an *unknown*
+outcome and never retried; a refusal says that nothing was sent.
+
+### Called by other agentic websites
+
+Another agentic website can add `LIVE_URL/lumen_desk` as a partner tool. Its visitor's
+browser then loads this network after the visitor agrees, and runs it on that visitor's
+own model and key. Through the action bridge (`public/bridge/`), such callers get one
+read-only action, `get_business_info`, shared with every origin because it returns only
+what the public page shows. Visit requests cannot be sent from another site: personal
+details stay on this site's own page, and the assistant points the visitor to it.
+
+## How it is built
+
+```text
+public/                            served as-is at the site root
+  agent-manifest.json              the agent-site manifest (networks, router, peer policy, actions)
+  lumen_desk.hocon                 the network source (Neuro SAN HOCON subset)
+  lumen_desk.network.json          resolved network, generated from the HOCON
+  links.json, agent-mcp.json       peer-link map and discovery metadata
+  .well-known/nsdeploy*.json       optional discovery files (generated)
+  site-actions.js                  registers the three site actions with the runtime
+  site.js                          mounts the runtime in #agent-app, bilingual confirm dialog
+  bridge/                          action bridge other sites load in a hidden frame
+  runtime/                         the browser runtime, an unchanged copy (Apache-2.0, see runtime/LICENSE.txt)
+  js/lumen-desk.js                 generated by scripts/build-agent.mjs (git-ignored)
+scripts/build-agent.mjs            bundles src/lib/agent/desk.ts for the browser runtime
+src/
+  lib/agent/desk.ts                front-desk operations shared by the form and the assistant
+  components/AssistantSection.tsx  mount point; imports /site.js after hydration
+  components/BookingForm.tsx       uses submitBookingRequest(), shows assistant-sent requests
+  app/assistant.css                assistant styles in the site's palette
+  lib/booking.ts, booking-handler.ts, notify.ts, site.ts, dictionaries/
+tests/
+  *.test.ts                        Vitest: schema, API route, SEO, desk operations
+  agent/*.test.mjs                 Node tests: network + manifest + actions + dialog + bridge with the real runtime
+```
+
+Headers (see `next.config.ts`): `Access-Control-Allow-Origin: *` on the public agent files
+only; a locked-down Content-Security-Policy on `runtime/sandbox-worker.js`;
+`X-Frame-Options: DENY` everywhere except `bridge/`, which callers frame.
+
+The page keeps working without the assistant: the runtime is imported only after the page
+has loaded, and if it fails the status line says so and the form is still there.
+
+## Try it
+
+1. Open the live site and scroll to **Ask Lumen Desk**.
+2. Open **⚙ AI model settings** and connect a provider (or paste a key from any
+   OpenAI-compatible provider that allows browser calls). Use a key with a low spending
+   limit. The key is stored only in this browser, for this site, and sent only to that
+   provider.
+3. Try the sample queries:
+   - "Which services do you offer, and are you open on Saturdays?"
+   - "Yarın sabah tesisat için gelebilir misiniz? Nasıl talep oluşturabilirim?"
+   - "I'd like a plumbing visit next Tuesday morning. My name is Deniz Kaya, phone +90 532 111 22 33, and you may call me." (a confirmation dialog opens before anything is sent)
+   - "Can you fix my car's brakes?" (it declines and says what it can do)
+4. When you are done, choose **Delete setup** under *Advanced settings (optional)* and
+   close the tab.
+
+Your messages, and the page data the assistant reads, go to the provider you choose.
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev            # http://localhost:3000 (also bundles public/js/lumen-desk.js)
+```
+
+Other scripts:
+
+```bash
+npm run lint           # ESLint (next/core-web-vitals + TypeScript rules)
+npm run typecheck      # route types + tsc --noEmit
+npm test               # Vitest
+npm run test:agent     # Node tests for the agent network, with the real runtime and a scripted model
+npm run build          # bundles the desk module, then the production build
+```
+
+After changing `public/lumen_desk.hocon` or `public/agent-manifest.json`, rebuild the
+network with the build script from the
+[agentic-web repository](https://github.com/cognizant-ai-labs/agentic-web)
+(CI pins the commit in `.github/workflows/ci.yml` and runs it with `--check`):
+
+```bash
+node <agentic-web>/skills/agentify-website/scripts/build_network.mjs \
+  public/lumen_desk.hocon --manifest public/agent-manifest.json
+```
+
+The repository's conformance check runs against a local production build too:
+
+```bash
+npm run build && npm start
+node <agentic-web>/conformance/check_site.mjs http://localhost:3000/ --local-site
+```
+
+## Booking API
 
 ```text
 $ curl -X POST localhost:3000/api/booking -H 'content-type: application/json' \
@@ -52,82 +179,34 @@ $ curl -X POST localhost:3000/api/booking -H 'content-type: application/json' -d
 {"ok":false,"errors":{"name":"name","phone":"required","service":"required","date":"required","slot":"required","consent":"required"}}
 ```
 
-Production build output:
+Valid requests are POSTed to `BOOKING_WEBHOOK_URL` (Slack, n8n, a CRM...) or only logged
+when it is not set. The public demo deployment sets no webhook, so requests sent there,
+from the form or the assistant, are only logged and reach no real business.
 
-```text
-Route (app)
-┌ ○ /_not-found
-├   /[locale]
-│ ├ ● /en
-│ └ ● /tr
-├ ƒ /api/booking
-├ ○ /robots.txt
-└ ○ /sitemap.xml
-```
+## Other features
 
-## Quickstart
+- **EN/TR routes**: `/en` and `/tr`, statically generated; `/` redirects to `/en`.
+  Translations are typed, so a missing Turkish key fails the type check.
+- **SEO**: per-locale title/description, canonical and `hreflang` alternates, Open Graph,
+  `LocalBusiness` JSON-LD, `sitemap.xml`, `robots.txt`, and a
+  `<link rel="agent-manifest">` for agents.
+- **Accessibility basics**: skip link, `lang` per page, labelled sections, real
+  `<label>`s, `aria-invalid` + `aria-describedby` on errors, focus moved to the first
+  invalid field, polite live region for the result, focus kept in the chat after the
+  confirmation dialog.
 
-```bash
-npm install
-cp .env.example .env.local
-npm run dev            # http://localhost:3000
-```
+## Limits
 
-Other scripts:
-
-```bash
-npm run lint           # ESLint (next/core-web-vitals + TypeScript rules)
-npm run typecheck      # route types + tsc --noEmit
-npm test               # Vitest
-npm run build          # production build
-```
-
-## Architecture
-
-```mermaid
-flowchart LR
-    V[Visitor] --> P["/en or /tr page (static)"]
-    P --> F[BookingForm]
-    F -->|client check| Z[Zod schema in lib/booking.ts]
-    F -->|POST JSON| R["/api/booking route"]
-    R --> H[handleBookingRequest]
-    H -->|server check| Z
-    H --> N[notify: webhook or log]
-    N --> W[BOOKING_WEBHOOK_URL: Slack, n8n, CRM]
-```
-
-```text
-src/
-  app/
-    [locale]/layout.tsx    <html lang>, header, language switcher, metadata per locale
-    [locale]/page.tsx      page sections + JSON-LD
-    api/booking/route.ts   thin route handler
-    sitemap.ts, robots.ts
-  components/
-    BookingForm.tsx        client component, validates before sending
-    LanguageSwitcher.tsx
-  lib/
-    booking.ts             Zod schema, error codes, reference ids
-    booking-handler.ts     request handling with no Next.js imports (easy to test)
-    notify.ts              webhook / log notifier
-    i18n.ts, dictionaries/ typed EN and TR texts
-    site.ts                business details, service ids, time slots
-```
-
-The route handler is a two-line wrapper around `handleBookingRequest(request, notify)`,
-which takes a standard `Request` and returns a `Response`. Tests call it directly with
-a mocked notifier.
-
-## Tests
-
-31 Vitest tests:
-
-- schema: valid input, every rejection rule, date window, honeypot, reference format
-- API: 201 / 422 / 400 / 413 / 415 / 503 paths, notifier not called on invalid or spam
-- webhook notifier with a mocked `fetch`
-- EN and TR dictionaries have identical keys and no empty strings
-- sitemap and robots output
+- The network runs only while the page is open (tab-scoped), on the visitor's own key.
+  A visitor without a key can still use the form.
+- The LLM provider must allow browser calls (CORS).
+- The network file, including its instructions, is public by design.
+- Other sites get only the public business facts; they cannot send a request.
+- The runtime UI (settings panel, agent panel) is in English; the assistant's answers,
+  the greeting and the confirmation dialog follow the page language.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). `public/runtime/` and `tests/agent/stubs/` are unchanged
+copies from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web)
+under the Apache License 2.0 (`public/runtime/LICENSE.txt`).
