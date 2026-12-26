@@ -122,6 +122,15 @@ has loaded, and if it fails the status line says so and the form is still there.
    OpenAI-compatible provider that allows browser calls). Use a key with a low spending
    limit. The key is stored only in this browser, for this site, and sent only to that
    provider.
+
+   A free option: a [Groq](https://console.groq.com/keys) key. Paste it and the panel
+   fills in Groq's address (`https://api.groq.com/openai/v1`). Then set **Model** to
+   `qwen/qwen3.8-27b`, the Groq model this network was tested with end to end in English
+   and Turkish (with the default `openai/gpt-oss-120b`, some booking turns ended with an
+   empty answer in our test). Groq's free tier allows about 8,000 tokens a minute, and a
+   visit request takes 6–8 model calls, so a long turn can stop with "limit reached":
+   wait a minute and send again. The confirmation dialog still comes before anything is
+   sent.
 3. Try the sample queries:
    - "Which services do you offer, and are you open on Saturdays?"
    - "Yarın sabah tesisat için gelebilir misiniz? Nasıl talep oluşturabilirim?"
