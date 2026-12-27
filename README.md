@@ -219,3 +219,6 @@ from the form or the assistant, are only logged and reach no real business.
 MIT, see [LICENSE](LICENSE). `public/runtime/` and `tests/agent/stubs/` are unchanged
 copies from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web)
 under the Apache License 2.0 (`public/runtime/LICENSE.txt`).
+
+---
+Built by [Sarvin Behyad](https://sarvinbehyad.com) · [ASAMENTIS](https://asamentis.com)
