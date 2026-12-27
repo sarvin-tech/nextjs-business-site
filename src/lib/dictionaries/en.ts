@@ -83,6 +83,7 @@ export const en = {
       next: "Next step",
       restart: "Start over",
       close: "Close sample",
+      sampleTag: "sample",
       q1: "Which services do you offer, and are you open on Saturdays?",
       a1: "We offer {services}. Opening hours: {hours}, so yes, we are open on Saturdays. We work in {city}.",
       q2: "I'd like a plumbing visit next Tuesday morning. My name is Deniz Kaya, phone +90 532 111 22 33, and you may call me.",

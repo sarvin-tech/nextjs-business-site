@@ -1,6 +1,7 @@
 // Mounts the Lumen Desk assistant inside the page's #assistant section.
 // The React page imports this module once after hydration (src/components/AssistantSection.tsx),
 // so the runtime never touches markup React is still hydrating.
+import { PanelTranslator } from "./assistant-i18n.js";
 import { checkBookingRequest } from "./js/lumen-desk.js";
 
 const LANG = typeof document !== "undefined" && document.documentElement?.lang === "tr" ? "tr" : "en";
@@ -20,7 +21,7 @@ const TEXT = {
   },
   tr: {
     greeting: "Merhaba! Hizmetlerimiz, çalışma saatlerimiz ve hizmet bölgemiz hakkında bilgi verebilir, sizin için ziyaret talebi gönderebilirim. Göndermeden önce bilgileri görüp onaylarsınız.",
-    needsKey: "Asistan için yapay zekâ sağlayıcı anahtarınız gerekiyor. Aşağıdaki AI model settings bölümünden ekleyin.",
+    needsKey: "Asistan için yapay zekâ sağlayıcı anahtarınız gerekiyor. Aşağıdaki Yapay zekâ modeli ayarları bölümünden ekleyin.",
     connected: "Asistan bu sayfaya bağlandı.",
     failed: "Asistan yüklenemedi. Randevu formunu doğrudan kullanabilirsiniz.",
     title: "Bu ziyaret talebi gönderilsin mi?",
@@ -75,6 +76,8 @@ export class AssistantMount {
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
       AssistantMount.engine = booted.engine;
+      // The runtime writes its panel in English; on /tr, put it in Turkish and keep it so.
+      PanelTranslator.localize(document.querySelector("#agent-app"), LANG);
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;

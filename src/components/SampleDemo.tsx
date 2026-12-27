@@ -67,7 +67,7 @@ export function SampleDemo({ t, locale }: { t: Dictionary["assistant"]["sample"]
         )}
         {stage === "sent" && (
           <>
-            <ToolChip label={t.tool} name={`${script.confirmTool} (sample)`} />
+            <ToolChip label={t.tool} name={`${script.confirmTool} (${t.sampleTag})`} />
             <Bubble who={t.assistant} text={script.sent} side="agent" />
           </>
         )}

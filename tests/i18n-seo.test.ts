@@ -5,7 +5,7 @@ import sitemap from "@/app/sitemap";
 import { en } from "@/lib/dictionaries/en";
 import { tr } from "@/lib/dictionaries/tr";
 import { getDictionary, isLocale, LOCALES } from "@/lib/i18n";
-import { SERVICE_IDS, TIME_SLOTS } from "@/lib/site";
+import { copyrightLine, SERVICE_IDS, TIME_SLOTS } from "@/lib/site";
 
 function keyPaths(obj: unknown, prefix = ""): string[] {
   if (typeof obj !== "object" || obj === null) return [prefix];
@@ -51,5 +51,13 @@ describe("SEO routes", () => {
     const r = robots();
     expect(r.sitemap).toBe("http://localhost:3000/sitemap.xml");
     expect(JSON.stringify(r.rules)).toContain("/api/");
+  });
+});
+
+describe("footer copyright line", () => {
+  it("keeps a space between the year and the business name", () => {
+    expect(copyrightLine(2026, "Lumen Home Services", "All rights reserved.")).toBe(
+      "© 2026 Lumen Home Services. All rights reserved.",
+    );
   });
 });

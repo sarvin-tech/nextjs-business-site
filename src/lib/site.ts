@@ -27,3 +27,11 @@ export const site = {
   email: "hello@example.com",
   city: "Ankara",
 };
+
+/**
+ * The footer's copyright line as one string, so no renderer or text extractor can drop
+ * the spaces between the year, the name and the rights notice.
+ */
+export function copyrightLine(year: number, name: string, rights: string): string {
+  return `© ${year} ${name}. ${rights}`;
+}

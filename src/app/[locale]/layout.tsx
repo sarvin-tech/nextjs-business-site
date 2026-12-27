@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { getDictionary, isLocale, LOCALES } from "@/lib/i18n";
-import { site } from "@/lib/site";
+import { copyrightLine, site } from "@/lib/site";
 
 import "../globals.css";
 import "../assistant.css";
@@ -92,7 +92,7 @@ export default async function LocaleLayout({
         </main>
         <footer className="border-t border-slate-200 py-8 text-center text-sm text-slate-600">
           <p>
-            © {new Date().getFullYear()} {site.name}. {t.footer.rights}
+            {copyrightLine(new Date().getFullYear(), site.name, t.footer.rights)}
           </p>
           <p className="mt-1">{t.footer.demo}</p>
         </footer>
