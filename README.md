@@ -15,7 +15,7 @@ Built with Next.js (App Router), TypeScript, Tailwind CSS and Zod. The business,
 details in `src/lib/site.ts` to reuse it.
 
 - **Live site:** https://lumen-desk-eight.vercel.app/en (Turkish: https://lumen-desk-eight.vercel.app/tr)
-- **Agent network URL:** `https://lumen-desk-eight.vercel.app/lumen_desk`
+- **Agent network URL:** `https://lumen-desk-eight.vercel.app/lumen_desk` (opening it returns the network definition JSON, the same as `/lumen_desk.network.json`)
 - **Manifest:** https://lumen-desk-eight.vercel.app/agent-manifest.json
 
 ## Screenshots
@@ -116,6 +116,11 @@ The page keeps working without the assistant: the runtime is imported only after
 has loaded, and if it fails the status line says so and the form is still there.
 
 ## Try it
+
+No key? Choose **Try a sample (no key needed)** under **Ask Lumen Desk**. It plays a
+scripted sample in English or Turkish (fixed answers built from the site's own data, then
+the `submit_booking_request` confirmation dialog, then the result). It uses no AI model and
+no key, and it never sends a booking request. The steps below are for the real assistant.
 
 1. Open the live site and scroll to **Ask Lumen Desk**.
 2. Open **⚙ AI model settings** and connect a provider (or paste a key from any
