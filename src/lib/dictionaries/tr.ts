@@ -85,6 +85,7 @@ export const tr: Dictionary = {
       next: "Sonraki adım",
       restart: "Baştan başla",
       close: "Örneği kapat",
+      sampleTag: "örnek",
       q1: "Hangi hizmetleri veriyorsunuz, cumartesi açık mısınız?",
       a1: "Sunduğumuz hizmetler: {services}. Çalışma saatlerimiz: {hours}; yani evet, cumartesi açığız. {city} içinde hizmet veriyoruz.",
       q2: "Gelecek salı sabah tesisat ziyareti istiyorum. Adım Deniz Kaya, telefonum +90 532 111 22 33, beni arayabilirsiniz.",

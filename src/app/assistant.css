@@ -98,3 +98,10 @@ body > dialog summary { cursor: pointer; color: #475569; }
   .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
   .assistant-review dd { margin-bottom: 8px; }
 }
+
+/* The runtime uppercases its small panel headings with CSS. On /tr that turns any
+   English word's "i" into "İ" ("WORKİNG"), so keep the headings in their own casing. */
+#agent-app .ns-agents h3,
+#agent-app .ns-graph h3,
+#agent-app .ns-log h3,
+#agent-app .ns-modal-card h5 { text-transform: none; letter-spacing: normal; }
