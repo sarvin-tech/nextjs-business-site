@@ -85,7 +85,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      <AssistantSection t={t.assistant} networkUrl={`${site.url}/lumen_desk`} />
+      <AssistantSection t={t.assistant} locale={locale} networkUrl={`${site.url}/lumen_desk`} />
 
       <section id="booking" aria-labelledby="booking-title" className="mx-auto max-w-3xl px-4 py-16">
         <h2 id="booking-title" className="text-2xl font-bold text-brand-900">

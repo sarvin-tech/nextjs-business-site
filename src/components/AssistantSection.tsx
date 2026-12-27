@@ -2,7 +2,9 @@
 
 import { useEffect } from "react";
 
-import type { Dictionary } from "@/lib/i18n";
+import type { Dictionary, Locale } from "@/lib/i18n";
+
+import { SampleDemo } from "./SampleDemo";
 
 /**
  * The mount point for the in-browser agent runtime (public/site.js).
@@ -11,7 +13,15 @@ import type { Dictionary } from "@/lib/i18n";
  * the runtime fills them without React seeing a mismatch. If the runtime fails to load,
  * the status line says so and the booking form keeps working.
  */
-export function AssistantSection({ t, networkUrl }: { t: Dictionary["assistant"]; networkUrl: string }) {
+export function AssistantSection({
+  t,
+  networkUrl,
+  locale,
+}: {
+  t: Dictionary["assistant"];
+  networkUrl: string;
+  locale: Locale;
+}) {
   useEffect(() => {
     // Plain ES module served from /public; the bundler must not touch it.
     import(/* webpackIgnore: true */ "/site.js" as string).catch((error: unknown) => {
@@ -28,6 +38,7 @@ export function AssistantSection({ t, networkUrl }: { t: Dictionary["assistant"]
       </h2>
       <p className="mt-2 max-w-3xl text-slate-700">{t.intro}</p>
       <p className="assistant-note mt-2 max-w-3xl text-sm text-slate-600">{t.note}</p>
+      <SampleDemo t={t.sample} locale={locale} />
       <p id="assistant-status" role="status" className="mt-3 text-sm text-slate-700">
         {t.connecting}
       </p>
